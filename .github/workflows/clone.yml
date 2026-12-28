@@ -1,0 +1,30 @@
+name: Clone & Mirror Repository
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  TARGET_REPO: "Evolution-X-Devices/kernel_xiaomi_sm8450-modules"
+  TARGET_BRANCH: "cnb-6.6"
+  OUTPUT_BRANCH: "main"
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clone target repository
+        run: |
+          echo "Meng-clone $TARGET_REPO (branch: $TARGET_BRANCH)..."
+          git clone --depth=1 --branch "$TARGET_BRANCH" --single-branch "https://github.com/${TARGET_REPO}.git" repo-temp
+
+      - name: Push ke repo pribadi ini
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd repo-temp
+          git remote set-url origin "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git"
+          git push origin "$TARGET_BRANCH:$OUTPUT_BRANCH" --force
