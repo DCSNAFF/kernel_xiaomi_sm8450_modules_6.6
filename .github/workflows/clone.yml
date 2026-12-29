@@ -9,7 +9,7 @@ permissions:
 env:
   TARGET_REPO: "Evolution-X-Devices/kernel_xiaomi_sm8450-modules"
   TARGET_BRANCH: "cnb-6.6"
-  OUTPUT_BRANCH: "main"
+  OUTPUT_BRANCH: "kernel-6.6" # Disarankan jangan sama dengan branch tempat file .yml ini disimpan
 
 jobs:
   mirror:
@@ -26,5 +26,17 @@ jobs:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           cd repo-temp
-          git remote set-url origin "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git"
-          git push origin "$TARGET_BRANCH:$OUTPUT_BRANCH" --force
+
+          # Hapus riwayat shallow .git agar tidak error "did not receive expected object"
+          rm -rf .git
+
+          # Buat repo git baru dengan 1 commit bersih
+          git init -b "$OUTPUT_BRANCH"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -m "Mirror from ${TARGET_REPO} (${TARGET_BRANCH})"
+
+          # Push ke repo pribadi
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git"
+          git push origin "$OUTPUT_BRANCH" --force
